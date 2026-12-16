@@ -4,25 +4,25 @@ Update this report only with measured verification results.
 
 ## Status
 
-| Area                              | Result                                                                                                                                  |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Original repository               | Audited on `main` / `cbda1ea`; CRA build passed, its template test failed; 109 baseline dependency audit findings                       |
-| Provider                          | Frankfurter v2 selected; live endpoint records verified for currencies, latest rates, PKR history and SBP provider route                |
-| Unit/component tests              | 38 passed across 7 files; 74.31% line coverage                                                                                          |
-| Playwright                        | 12 E2E tests passed with deterministic provider fixtures                                                                                |
-| Typecheck/lint/format/build/audit | All passed; `npm audit` reports 0 vulnerabilities                                                                                       |
-| Live provider/screenshot check    | Production build displayed live provider values in Chromium; 12 actual-page screenshots captured                                        |
-| Lighthouse                        | Pending; preview is not available for measurement                                                                                       |
-| Git branch/commits                | `feature/forexpulse-modernization`; `31c75a5` audit, `62b03f0` implementation; branch pushed                                            |
-| GitHub Actions                    | CI run `49815963512` was in progress at report update: https://github.com/khanwaqar/react-forex-project-simple/actions/runs/49815963512 |
-| Vercel preview                    | Deployment `dpl_88GKS7EbV4BMgsW8fNoT7wgHS5z2` blocked: commit author lacks project-team access; no Ready preview URL                    |
-| Production                        | Existing production URL unchanged; no promotion performed                                                                               |
+| Area                              | Result                                                                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Original repository               | Audited on `main` / `cbda1ea`; CRA build passed, its template test failed; 109 baseline dependency audit findings             |
+| Provider                          | Frankfurter v2 selected; live endpoint records verified for currencies, latest rates, PKR history and SBP provider route      |
+| Unit/component tests              | 38 passed across 7 files; 74.31% line coverage                                                                                |
+| Playwright                        | 12 E2E tests passed with deterministic provider fixtures                                                                      |
+| Typecheck/lint/format/build/audit | All passed; `npm audit` reports 0 vulnerabilities                                                                             |
+| Live provider/screenshot check    | Live provider values verified; 12 actual-page screenshots recaptured from the Ready Vercel preview                            |
+| Lighthouse (desktop, v12.8.2)     | Performance 95, accessibility 96, best practices 93; SEO 63 due to Vercel preview `X-Robots-Tag: noindex`                     |
+| Git branch/commits                | `feature/forexpulse-modernization`; `31c75a5` audit, `62b03f0` implementation; branch pushed                                  |
+| GitHub Actions                    | CI passed for implementation and final documentation commits; https://github.com/khanwaqar/react-forex-project-simple/actions |
+| Vercel preview                    | Ready: https://react-forex-project-simple-oae4ga39c-khanwaqars-projects.vercel.app/ (`dpl_CMrfv9rG8Yb8wrpstaKunTRREPq4`)      |
+| Production                        | Existing production URL unchanged; no promotion performed                                                                     |
 
 ## Security and remaining release tasks
 
 The original application embedded an APILayer API credential in client source/history. The new app does not include it and uses a keyless provider, but provider-side revocation/rotation remains required. Do not rewrite history without separate authorization. Do not claim production-ready promotion until historical credential rotation, preview review, CI, Lighthouse measurements and production-branch approval are complete.
 
-Vercel blocker: a team member must grant the commit author access to the Vercel project/team (or an authorized team member must create the deployment). Once authorized, retry the preview deployment and update this report with its Ready URL and measured Lighthouse results.
+The first manual Vercel deployment request was blocked by team-author permissions. A subsequent Git-triggered preview deployment completed Ready. Lighthouse used desktop settings; SEO is reduced by Vercel's preview `X-Robots-Tag: noindex`, so that score is not representative of a production deployment. Raw Lighthouse output is at `/tmp/forexpulse-lighthouse.json`.
 
 ## Known limitations
 
