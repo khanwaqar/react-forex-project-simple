@@ -4,19 +4,19 @@ Update this report only with measured verification results.
 
 ## Status
 
-| Area                              | Result                                                                                                                                                      |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Original repository               | Audited on `main` / `cbda1ea`; CRA build passed, its template test failed; 109 baseline dependency audit findings                                           |
-| Provider                          | Frankfurter v2 selected; live endpoint records verified for currencies, latest rates, PKR history and SBP provider route                                    |
-| Unit/component tests              | 38 passed across 7 files; 74.31% line coverage                                                                                                              |
-| Playwright                        | 12 E2E tests passed with deterministic provider fixtures                                                                                                    |
-| Typecheck/lint/format/build/audit | All passed; `npm audit` reports 0 vulnerabilities                                                                                                           |
-| Live provider/screenshot check    | Live provider values verified; 12 actual-page screenshots recaptured from the Ready Vercel preview                                                          |
-| Lighthouse (desktop, v12.8.2)     | Performance 95, accessibility 96, best practices 93; SEO 63 due to Vercel preview `X-Robots-Tag: noindex`                                                   |
-| Git branch/commits                | `feature/forexpulse-modernization`; `31c75a5` audit, `62b03f0` implementation, `9d7b158` deployment note, `1af7df6` verification                            |
-| GitHub Actions                    | CI passed for `2a85c52` (format, lint, typecheck, unit tests, build, audit and Playwright); https://github.com/khanwaqar/react-forex-project-simple/actions |
-| Vercel preview                    | Ready: https://react-forex-project-simple-oae4ga39c-khanwaqars-projects.vercel.app/ (`dpl_CMrfv9rG8Yb8wrpstaKunTRREPq4`)                                    |
-| Production                        | PR #1 merged to `main` as `80a5f24`; Vercel `dpl_95egjRY5uZQuDTypQZqk4sLJTfTn` Ready at https://react-forex-project-simple.vercel.app/                      |
+| Area                              | Result                                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Original repository               | Audited on `main` / `cbda1ea`; CRA build passed, its template test failed; 109 baseline dependency audit findings                                                   |
+| Provider                          | Frankfurter v2 selected; live endpoint records verified for currencies, latest rates, PKR history and SBP provider route                                            |
+| Unit/component tests              | 38 passed across 7 files; 74.31% line coverage                                                                                                                      |
+| Playwright                        | 12 E2E tests passed with deterministic provider fixtures                                                                                                            |
+| Typecheck/lint/format/build/audit | All passed; `npm audit` reports 0 vulnerabilities                                                                                                                   |
+| Live provider/screenshot check    | Live provider values verified; 12 actual-page screenshots recaptured from the Ready Vercel preview                                                                  |
+| Lighthouse (desktop, v12.8.2)     | Performance 95, accessibility 96, best practices 93; SEO 63 due to Vercel preview `X-Robots-Tag: noindex`                                                           |
+| Git branch/commits                | `feature/forexpulse-modernization`; audit `31c75a5`, implementation `62b03f0`, documentation follow-ups pushed after PR merge                                       |
+| GitHub Actions                    | Full CI passed at `2a85c52`; `92921a1` verify job passed, E2E job failed; local rerun passed 12/12. https://github.com/khanwaqar/react-forex-project-simple/actions |
+| Vercel preview                    | Ready: https://react-forex-project-simple-oae4ga39c-khanwaqars-projects.vercel.app/ (`dpl_CMrfv9rG8Yb8wrpstaKunTRREPq4`)                                            |
+| Production                        | PR #1 merged to `main` as `80a5f24`; Vercel `dpl_95egjRY5uZQuDTypQZqk4sLJTfTn` Ready at https://react-forex-project-simple.vercel.app/                              |
 
 ## Security and remaining release tasks
 
