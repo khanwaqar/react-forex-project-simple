@@ -13,13 +13,26 @@ export function downloadCsv(
   headers: string[],
   rows: Array<Array<string | number | null | undefined>>,
 ): void {
-  const blob = new Blob([`\uFEFF${toCsv(headers, rows)}`], { type: 'text/csv;charset=utf-8' })
-  const objectUrl = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = objectUrl
-  anchor.download = filename
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(objectUrl)
+  try {
+    const blob = new Blob([`\uFEFF${toCsv(headers, rows)}`], { type: 'text/csv;charset=utf-8' })
+    const objectUrl = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = objectUrl
+    anchor.download = filename
+    document.body.append(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(objectUrl)
+    window.dispatchEvent(
+      new CustomEvent('forexpulse:action-feedback', {
+        detail: `CSV exported to this device: ${filename}. Share the file yourself if needed.`,
+      }),
+    )
+  } catch {
+    window.dispatchEvent(
+      new CustomEvent('forexpulse:action-feedback', {
+        detail: 'CSV export failed. Check browser download permissions and try again.',
+      }),
+    )
+  }
 }

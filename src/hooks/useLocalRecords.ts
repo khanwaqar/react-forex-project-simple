@@ -6,6 +6,7 @@ import {
   type LocalRecord,
   type LocalStore,
 } from '../services/storage/localDb'
+import { announceAction } from '../utils/feedback'
 
 export function useLocalRecords<T extends LocalRecord>(store: LocalStore) {
   const [records, setRecords] = useState<T[]>([])
@@ -45,16 +46,31 @@ export function useLocalRecords<T extends LocalRecord>(store: LocalStore) {
 
   const save = useCallback(
     async (record: T) => {
-      await putLocalRecord(store, record)
-      await reload()
+      try {
+        await putLocalRecord(store, record)
+        await reload()
+        const label = 'title' in record ? record.title : 'record'
+        announceAction(`${label} saved in this browser only.`)
+      } catch (error) {
+        announceAction(
+          'Could not save this item to browser storage. Try again or check browser storage settings.',
+        )
+        throw error
+      }
     },
     [reload, store],
   )
 
   const remove = useCallback(
     async (id: string) => {
-      await deleteLocalRecord(store, id)
-      await reload()
+      try {
+        await deleteLocalRecord(store, id)
+        await reload()
+        announceAction('Saved item removed from this browser.')
+      } catch (error) {
+        announceAction('Could not remove this item from browser storage. Try again.')
+        throw error
+      }
     },
     [reload, store],
   )

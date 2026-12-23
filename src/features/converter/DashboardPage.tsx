@@ -391,13 +391,14 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <section className="section-block quick-tools-section">
-        <div className="section-title-row">
+      <details className="section-block quick-tools-section dashboard-more-tools">
+        <summary className="section-title-row">
           <div>
-            <p className="eyebrow">PLAN WITH CONTEXT</p>
-            <h2>Practical financial utilities</h2>
+            <p className="eyebrow">MORE TOOLS</p>
+            <h2>Explore all money tools</h2>
           </div>
-        </div>
+          <span className="more-tools-toggle">Show tools</span>
+        </summary>
         <div className="tool-card-grid">
           {QUICK_TOOLS.map(({ to, title, description, icon: Icon }, index) => (
             <Link to={to} className="tool-launch-card" key={to} style={{ animationDelay: `${index * 35}ms` }}>
@@ -412,7 +413,7 @@ export default function DashboardPage() {
             </Link>
           ))}
         </div>
-      </section>
+      </details>
 
       <div className="dashboard-bottom-note">
         <Clock3 size={15} />

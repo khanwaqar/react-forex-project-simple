@@ -66,9 +66,12 @@ export default function MultiCurrencyPanel() {
         : [],
     )
     if (!rows.length) return
-    await navigator.clipboard.writeText(['Base\tQuote\tAmount\tConverted\tRate\tDate', ...rows].join('\n'))
-    setCopyStatus('Conversions copied.')
-    window.setTimeout(() => setCopyStatus(''), 1500)
+    try {
+      await navigator.clipboard.writeText(['Base\tQuote\tAmount\tConverted\tRate\tDate', ...rows].join('\n'))
+      setCopyStatus('Conversions copied.')
+    } catch {
+      setCopyStatus('Copy failed. Check clipboard permission.')
+    }
   }
 
   function exportConversions() {
@@ -111,6 +114,11 @@ export default function MultiCurrencyPanel() {
           </button>
         }
       />
+      {copyStatus && (
+        <p className="sr-only" role="status">
+          {copyStatus}
+        </p>
+      )}
       <div className="multi-converter-controls">
         <CurrencySelector
           label="Source currency"

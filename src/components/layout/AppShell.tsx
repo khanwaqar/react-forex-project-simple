@@ -27,18 +27,18 @@ import NetworkStatusProvider from '../../app/NetworkStatusProvider'
 
 const NAV_ITEMS = [
   { to: '/', label: english.navigation.overview, icon: House, group: 'Workspace', end: true },
-  { to: '/rates', label: english.navigation.rates, icon: ChartNoAxesCombined, group: 'Markets' },
-  { to: '/history', label: english.navigation.history, icon: Clock3, group: 'Markets' },
-  { to: '/compare', label: english.navigation.compare, icon: Activity, group: 'Markets' },
-  { to: '/pakistan', label: english.navigation.pakistan, icon: Globe2, group: 'Markets' },
+  { to: '/rates', label: english.navigation.rates, icon: ChartNoAxesCombined, group: 'More' },
+  { to: '/history', label: english.navigation.history, icon: Clock3, group: 'More' },
+  { to: '/compare', label: english.navigation.compare, icon: Activity, group: 'More' },
+  { to: '/pakistan', label: english.navigation.pakistan, icon: Globe2, group: 'More' },
   { to: '/freelance', label: english.navigation.freelance, icon: CircleDollarSign, group: 'Money tools' },
   { to: '/remittance', label: english.navigation.remittance, icon: ArrowLeftRight, group: 'Money tools' },
   { to: '/travel', label: english.navigation.travel, icon: Plane, group: 'Money tools' },
   { to: '/business', label: english.navigation.business, icon: BriefcaseBusiness, group: 'Money tools' },
   { to: '/holdings', label: english.navigation.holdings, icon: Wallet, group: 'Money tools' },
   { to: '/alerts', label: english.navigation.alerts, icon: BellRing, group: 'Money tools' },
-  { to: '/settings', label: english.navigation.settings, icon: Coins, group: 'Preferences' },
-  { to: '/privacy', label: english.navigation.privacy, icon: ShieldCheck, group: 'Preferences' },
+  { to: '/settings', label: english.navigation.settings, icon: Coins, group: 'More' },
+  { to: '/privacy', label: english.navigation.privacy, icon: ShieldCheck, group: 'More' },
 ]
 
 function BrandMark({ small = false }: { small?: boolean }) {
@@ -72,6 +72,7 @@ export default function AppShell() {
   const theme = useSettingsStore((state) => state.theme)
   const update = useSettingsStore((state) => state.update)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [actionNotice, setActionNotice] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const menuClose = useRef<HTMLButtonElement>(null)
@@ -88,6 +89,14 @@ export default function AppShell() {
       window.removeEventListener('online', onOnline)
       window.removeEventListener('offline', onOffline)
     }
+  }, [])
+  useEffect(() => {
+    const onActionFeedback = (event: Event) => {
+      const message = (event as CustomEvent<unknown>).detail
+      if (typeof message === 'string') setActionNotice(message)
+    }
+    window.addEventListener('forexpulse:action-feedback', onActionFeedback)
+    return () => window.removeEventListener('forexpulse:action-feedback', onActionFeedback)
   }, [])
   useEffect(() => {
     if (!menuOpen) return
@@ -221,6 +230,11 @@ export default function AppShell() {
             {english.offline}
           </div>
         )}
+        {actionNotice && (
+          <div className="action-feedback-banner" role="status">
+            {actionNotice}
+          </div>
+        )}
         <NetworkStatusProvider online={online}>
           <main id="main-content" className="main-content">
             <Outlet />
@@ -245,9 +259,9 @@ export default function AppShell() {
           <Clock3 size={18} />
           <span>History</span>
         </NavLink>
-        <NavLink to="/holdings">
-          <Wallet size={18} />
-          <span>Holdings</span>
+        <NavLink to="/remittance">
+          <ArrowLeftRight size={18} />
+          <span>Remit</span>
         </NavLink>
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open all tools">
           <Menu size={18} />

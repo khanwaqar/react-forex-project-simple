@@ -9,6 +9,8 @@ import { dateDaysAgo } from '../../utils/money/date'
 import { formatCurrency, formatDate, formatPercent } from '../../utils/money/format'
 import { percentageChange } from '../../utils/money/calculations'
 import { decimal } from '../../utils/money/decimal'
+import { isStaleObservation } from '../../services/providers/frankfurter'
+import { announceAction } from '../../utils/feedback'
 import { downloadCsv } from '../../utils/csv'
 import CurrencySelector from '../../components/currency/CurrencySelector'
 import RateSource from '../../components/currency/RateSource'
@@ -163,7 +165,7 @@ export default function RatesPage() {
             </span>
           </label>
           <div className="rates-snapshot-info">
-            <span>Rate snapshot</span>
+            <span>Response snapshot date · individual rows may differ</span>
             <strong>{ratesQuery.data ? formatDate(ratesQuery.data.date) : 'Waiting for data'}</strong>
           </div>
         </div>
@@ -235,7 +237,7 @@ export default function RatesPage() {
                   )
                   return (
                     <tr key={row.currency.code}>
-                      <td>
+                      <td data-label="Currency">
                         <div className="currency-table-cell">
                           <span className="currency-flag" aria-hidden="true">
                             {currencyFlag(row.currency.code) || '◈'}
@@ -246,18 +248,25 @@ export default function RatesPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="numeric-cell rate-value-cell">
+                      <td data-label={`1 ${base} equals`} className="numeric-cell rate-value-cell">
                         {formatCurrency(row.rate, row.currency.code, 'en', false)}
                       </td>
-                      <td>
-                        <span className="observation-date">{formatDate(row.date)}</span>
+                      <td data-label="Observation date">
+                        <span
+                          className={`observation-date ${isStaleObservation(row.date) ? 'observation-stale' : ''}`}
+                        >
+                          {formatDate(row.date)}
+                          {isStaleObservation(row.date) && (
+                            <small className="stale-label">Older than 7 days</small>
+                          )}
+                        </span>
                         {row.previousDate && (
                           <small className="previous-date-note">
                             Compared with {formatDate(row.previousDate)}
                           </small>
                         )}
                       </td>
-                      <td className="numeric-cell">
+                      <td data-label="Change vs earlier available" className="numeric-cell">
                         {row.change === null ? (
                           <span className="no-movement">No distinct prior observation</span>
                         ) : (
@@ -269,13 +278,18 @@ export default function RatesPage() {
                           </span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Watchlist">
                         <button
                           type="button"
                           className={`icon-action table-favorite ${favorite ? 'is-favorite' : ''}`}
                           aria-label={`${favorite ? 'Remove' : 'Add'} ${base}/${row.currency.code} ${favorite ? 'from' : 'to'} watchlist`}
                           aria-pressed={favorite}
-                          onClick={() => togglePair({ base, quote: row.currency.code })}
+                          onClick={() => {
+                            togglePair({ base, quote: row.currency.code })
+                            announceAction(
+                              `${favorite ? 'Removed' : 'Saved'} ${base}/${row.currency.code} ${favorite ? 'from' : 'to'} your browser watchlist.`,
+                            )
+                          }}
                         >
                           <Heart size={16} fill={favorite ? 'currentColor' : 'none'} />
                         </button>

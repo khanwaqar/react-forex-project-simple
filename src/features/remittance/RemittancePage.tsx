@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleDollarSign, Download, Plus, Trash2 } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -140,6 +140,19 @@ export default function RemittancePage() {
     : null
   const currencyList = currencies.data?.filter((item) => item.type === 'currency') ?? []
   const routeQuote = routeQuoteId ? records.find((record) => record.id === routeQuoteId) : undefined
+
+  useEffect(() => {
+    const params = new URLSearchParams(route.search)
+    const from = params.get('from')?.toUpperCase()
+    const to = params.get('to')?.toUpperCase()
+    const amount = params.get('amount')
+    if (!from || !to || !/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) return
+    setBase(from)
+    setQuote(to)
+    form.setValue('base', from)
+    form.setValue('quote', to)
+    if (amount && /^\d{1,32}(?:\.\d{0,12})?$/.test(amount)) form.setValue('amount', amount)
+  }, [form, route.search])
 
   function loadSavedQuote(savedQuote: RemittanceQuoteRecord) {
     setBase(savedQuote.sendingCurrency)

@@ -12,6 +12,8 @@ import { useWatchlistStore } from '../../stores/watchlistStore'
 import { decimal, formatDecimal, minorUnitDigits, positive } from '../../utils/money/decimal'
 import { convertAmount } from '../../utils/money/calculations'
 import { formatCurrency } from '../../utils/money/format'
+import { Link } from 'react-router-dom'
+import { announceAction } from '../../utils/feedback'
 import { currencyName } from '../../utils/currency'
 import CurrencySelector from './CurrencySelector'
 import RateSource from './RateSource'
@@ -44,7 +46,6 @@ export default function ConverterPanel() {
   const currenciesQuery = useCurrencies()
   const [manualMode, setManualMode] = useState(false)
   const [manualRate, setManualRate] = useState('')
-  const [copied, setCopied] = useState(false)
   const [savedMessage, setSavedMessage] = useState('')
   const activeSide = useRef<EditedSide>('source')
   const base = settings.baseCurrency
@@ -79,6 +80,14 @@ export default function ConverterPanel() {
   const isFavorite = pairs.some((item) => item.base === base && item.quote === quote)
   const sourceError = errors.sourceAmount?.message
   const targetError = errors.targetAmount?.message
+  const formattedTarget = useMemo(() => {
+    if (!targetAmount) return ''
+    try {
+      return formatCurrency(targetAmount, quote, settings.numberLocale, settings.showCurrencyCode)
+    } catch {
+      return ''
+    }
+  }, [quote, settings.numberLocale, settings.showCurrencyCode, targetAmount])
 
   function updateSide(side: EditedSide, rawValue: string) {
     activeSide.current = side
@@ -156,32 +165,38 @@ export default function ConverterPanel() {
 
   async function copyResult() {
     if (!formattedResult) return
-    await navigator.clipboard.writeText(`${sourceAmount} ${base} = ${formattedResult}`)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1500)
+    try {
+      await navigator.clipboard.writeText(`${sourceAmount} ${base} = ${formattedResult}`)
+      setSavedMessage('Conversion copied to clipboard.')
+    } catch {
+      setSavedMessage('Copy failed. Check clipboard permission and try again.')
+    }
   }
 
   async function saveConversion() {
     if (!formattedResult || !effectiveRate || !sourceAmount) return
     const manual = manualMode
-    await saveCalculation({
-      id: crypto.randomUUID(),
-      category: 'conversion',
-      title: `${sourceAmount} ${base} → ${quote}`,
-      values: {
-        base,
-        quote,
-        amount: sourceAmount,
-        rate: effectiveRate.toString(),
-        result: convertAmount(sourceAmount, effectiveRate).toString(),
-        observationDate: manual ? '' : (rateQuery.data?.date ?? ''),
-        source: manual ? 'manual' : (rateQuery.data?.source ?? 'Frankfurter daily blended reference'),
-        manual: String(manual),
-      },
-      createdAt: new Date().toISOString(),
-    })
-    setCopied(false)
-    setSavedMessage('Conversion saved to this browser.')
+    try {
+      await saveCalculation({
+        id: crypto.randomUUID(),
+        category: 'conversion',
+        title: `${sourceAmount} ${base} → ${quote}`,
+        values: {
+          base,
+          quote,
+          amount: sourceAmount,
+          rate: effectiveRate.toString(),
+          result: convertAmount(sourceAmount, effectiveRate).toString(),
+          observationDate: manual ? '' : (rateQuery.data?.date ?? ''),
+          source: manual ? 'manual' : (rateQuery.data?.source ?? 'Frankfurter daily blended reference'),
+          manual: String(manual),
+        },
+        createdAt: new Date().toISOString(),
+      })
+      setSavedMessage('Conversion saved in this browser only.')
+    } catch {
+      setSavedMessage('Could not save conversion. Check browser storage and try again.')
+    }
   }
 
   function shareConversion() {
@@ -190,10 +205,14 @@ export default function ConverterPanel() {
     url.searchParams.set('to', quote)
     url.searchParams.set('amount', sourceAmount || settings.defaultAmount)
     window.history.replaceState({}, '', url)
-    void navigator.clipboard.writeText(url.toString()).then(() => {
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    })
+    try {
+      void navigator.clipboard.writeText(url.toString()).then(
+        () => setSavedMessage('Share link copied. It includes the currency pair and amount.'),
+        () => setSavedMessage('Could not copy share link. Check clipboard permission and try again.'),
+      )
+    } catch {
+      setSavedMessage('Could not copy share link. Check clipboard permission and try again.')
+    }
   }
 
   function swapCurrencies() {
@@ -228,7 +247,12 @@ export default function ConverterPanel() {
             className={`icon-action ${isFavorite ? 'is-favorite' : ''}`}
             aria-label={isFavorite ? 'Remove favourite pair' : 'Save favourite pair'}
             aria-pressed={isFavorite}
-            onClick={() => togglePair(pair)}
+            onClick={() => {
+              togglePair(pair)
+              announceAction(
+                `${isFavorite ? 'Removed' : 'Saved'} ${base}/${quote} ${isFavorite ? 'from' : 'to'} your browser watchlist.`,
+              )
+            }}
             type="button"
           >
             <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
@@ -300,6 +324,7 @@ export default function ConverterPanel() {
                 inputMode="decimal"
                 autoComplete="off"
                 aria-label={`${quote} converted amount`}
+                aria-describedby={formattedTarget ? 'formatted-target-preview' : undefined}
                 name={field.name}
                 ref={field.ref}
                 value={field.value}
@@ -311,6 +336,11 @@ export default function ConverterPanel() {
               />
             )}
           />
+          {formattedTarget && (
+            <small id="formatted-target-preview" className="formatted-amount-preview">
+              Formatted: {formattedTarget}
+            </small>
+          )}
           <span className="field-error" role="alert">
             {targetError}
           </span>
@@ -329,8 +359,8 @@ export default function ConverterPanel() {
             onClick={() => void copyResult()}
             disabled={!formattedResult}
           >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            {copied ? 'Copied' : 'Copy'}
+            <Copy size={14} />
+            Copy
           </button>
           <button
             type="button"
@@ -352,6 +382,16 @@ export default function ConverterPanel() {
           <Check size={14} />
           {savedMessage}
         </p>
+      )}
+      {quote === 'PKR' && (
+        <div className="converter-pkr-links">
+          <Link to="/pakistan">Pakistan rate sources</Link>
+          <Link
+            to={`/remittance?from=${base}&to=PKR&amount=${encodeURIComponent(sourceAmount || settings.defaultAmount)}`}
+          >
+            Compare manual remittance quotes
+          </Link>
+        </div>
       )}
 
       <div className="rate-detail">
